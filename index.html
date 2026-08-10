@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f7faf8; margin: 0; padding: 20px; color: #000000; }
+        .main-three-column-layout { display: flex; gap: 20px; max-width: 1650px; margin: 0 auto; align-items: flex-start; }
+        
+        /* 🗂️ 1. คอลัมน์ซ้าย: แถบเมนูเนวิเกชันควบคุมระบบ (เขียวพาสเทล) */
+        .left-menu-sidebar { width: 220px; background: #c9eed7; padding: 20px 15px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); flex-shrink: 0; border: 1px solid #b2e4c4; }
+        .sidebar-title { color: #000000; font-size: 1rem; font-weight: bold; margin-bottom: 20px; border-bottom: 2px solid #000000; padding-bottom: 10px; }
+        .sidebar-link { display: block; color: #000000; text-decoration: none; padding: 10px 12px; border-radius: 4px; margin-bottom: 8px; font-weight: bold; font-size: 0.9rem; transition: all 0.2s; }
+        .sidebar-link:hover { background: #b2e4c4; padding-left: 16px; }
+        .sidebar-link.active { background: #ffd1dc; border: 1px solid #ffb3c6; }
+        
+        /* 🏢 2. คอลัมน์ตรงกลาง: ฟอร์มโครงสร้างจัดเก็บข้อมูลหลัก */
+        .center-form-panel { flex: 1.1; min-width: 450px; }
+        .container { background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
+        h2 { color: #000000; border-bottom: 3px solid #c9eed7; padding-bottom: 8px; margin-top: 0; margin-bottom: 20px; font-size: 1.4rem; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 0.9rem; color: #000000; }
+        input[type="text"], input[type="email"], input[type="tel"], select { width: 100%; padding: 10px; border: 2px solid #c9eed7; border-radius: 4px; box-sizing: border-box; font-size: 0.95rem; background-color: #fff; font-family: inherit; color: #000000; }
+        input:focus, select:focus { outline: none; border-color: #ffb3c6; }
+        .input-group { display: flex; gap: 5px; margin-bottom: 5px; }
+        .btn-add { background: #c9eed7; color: #000000; border: 1px solid #b2e4c4; padding: 0 15px; border-radius: 4px; cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+        .btn-add:hover { background: #b2e4c4; }
+        .btn-remove { background: #ffd1dc; color: #000000; border: 1px solid #ffb3c6; padding: 0 15px; border-radius: 4px; cursor: pointer; font-size: 1.2rem; font-weight: bold; }
+        .btn-remove:hover { background: #ffb3c6; }
+        .contact-card { background: #fff; border: 2px solid #c9eed7; padding: 15px; border-radius: 6px; margin-bottom: 15px; position: relative; }
+        .btn-submit { width: 100%; background: #c9eed7; color: #000000; border: 1px solid #b2e4c4; padding: 12px; font-size: 1rem; font-weight: bold; border-radius: 4px; cursor: pointer; margin-top: 10px; transition: background 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .btn-submit:hover { background: #b2e4c4; }
+        .edit-badge { background: #ffd1dc; color: #000000; border: 1px solid #ffb3c6; padding: 5px 10px; border-radius: 4px; display: inline-block; font-size: 0.85rem; margin-bottom: 10px; font-weight: bold; }
+        
+        .section-header { display: flex; justify-content: space-between; align-items: center; background: #c9eed7; padding: 10px 15px; border-radius: 6px; cursor: pointer; margin-top: 15px; margin-bottom: 15px; user-select: none; transition: background 0.2s; border: 1px solid #b2e4c4; }
+        .section-header:hover { background: #b2e4c4; }
+        .section-title { font-size: 1rem; font-weight: bold; color: #000000; margin: 0; }
+        .btn-toggle { background: #fff; color: #000000; border: 1px solid #000000; padding: 4px 10px; border-radius: 4px; font-size: 0.78rem; font-weight: bold; cursor: pointer; }
+        .collapsible-content { display: none; overflow: hidden; }
+
+        /* 🔔 3. คอลัมน์ขวาสุด: แผงรวมบอร์ดระบบแจ้งเตือนและคลังโปรเจคงานไอที */
+        .right-notifications-panel { flex: 1.6; display: flex; flex-direction: column; gap: 20px; min-width: 580px; }
+        .alert-board-box { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-top: 5px solid #ffb3c6; border-left: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; }
+        .board-sub-title { font-size: 1.15rem; font-weight: bold; color: #000000; margin-top: 0; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px; }
+        .today-alert-box { background: #fff5f6; border: 1px solid #ffb3c6; padding: 12px; border-radius: 6px; margin-top: 10px; max-height: 200px; overflow-y: auto; }
+        
+        .alert-item, .main-project-card { background: #fff; border-left: 5px solid #ffb3c6; border-top: 1px solid #f3e8eb; border-right: 1px solid #f3e8eb; border-bottom: 1px solid #f3e8eb; padding: 10px 14px; border-radius: 4px; font-size: 0.88rem; margin-bottom: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.02); display: flex; justify-content: space-between; align-items: center; gap: 10px; color: #000000; }
+        .main-project-card { border-left: 5px solid #b2e4c4; border-top: 1px solid #eaf6ee; border-right: 1px solid #eaf6ee; border-bottom: 1px solid #eaf6ee; display: block; padding: 14px; position: relative; }
+        
+        .project-header-flex { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 4px; }
+        .main-project-name { font-size: 1.05rem; font-weight: bold; color: #000000; }
+        
+        .btn-done-check { background: #c9eed7; color: #000000; border: 1px solid #b2e4c4; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 0.78rem; font-weight: bold; transition: background 0.15s; flex-shrink: 0; display: inline-flex; align-items: center; gap: 3px; }
+        .btn-done-check:hover { background: #b2e4c4; }
+        
+        .no-alert-text { color: #000000; text-align: center; font-style: italic; margin: 5px 0; font-size: 0.9rem; }
+
+        .software-alert-box { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-top: 5px solid #b2e4c4; border-left: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; }
+        .software-scroll-area { max-height: 180px; overflow-y: auto; background: #f0fbf4; border: 1px solid #b2e4c4; padding: 12px; border-radius: 6px; margin-top: 10px; }
+        .software-alert-item { background: #fff; border-left: 4px solid #ffb3c6; padding: 8px 12px; border-radius: 4px; font-size: 0.88rem; margin-bottom: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.01); display: flex; justify-content: space-between; align-items: center; color: #000000; border-top: 1px solid #edf2f7; border-right: 1px solid #edf2f7; border-bottom: 1px solid #edf2f7; }
+        .software-date-highlight { background: #ffd1dc; color: #000000; font-weight: bold; padding: 2px 6px; border-radius: 4px; font-size: 0.78rem; border: 1px solid #ffb3c6; }
+
+        .project-board-box { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-top: 5px solid #ffb3c6; border-left: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; }
+        .project-board-badge { background: #c9eed7; color: #000000; font-size: 0.8rem; padding: 3px 10px; border-radius: 12px; font-weight: bold; border: 1px solid #b2e4c4; }
+        .project-scroll-area { max-height: calc(100vh - 400px); min-height: 300px; overflow-y: auto; padding-right: 5px; margin-top: 10px; }
+        
+        .main-project-company { font-size: 0.8rem; background: #ffd1dc; color: #000000; padding: 2px 8px; border-radius: 4px; font-weight: bold; display: inline-block; margin-bottom: 8px; border: 1px solid #ffb3c6; }
+        .main-project-grid { display: grid; grid-template-columns: 1fr; gap: 6px; font-size: 0.86rem; color: #000000; background: #fdfdfd; padding: 10px; border-radius: 4px; border: 1px dashed #ffb3c6; }
+        .no-project-text { color: #000000; text-align: center; margin-top: 40px; font-style: italic; font-size: 0.95rem; }
+    </style>
+</head>
+<body>
+<!-- ใช้โค้ดปิดท้ายท่อนสคริปต์ตัวเดิม รันคู่ Local Storage ได้ทันที -->
+<div class="main-three-column-layout">
+    
+    <!-- 🗂️ 1. เมนูเนวิเกชันฝั่งซ้าย -->
+    <div class="left-menu-sidebar">
+        <div class="sidebar-title"> Menu</div>
+        <a href="index.html" class="sidebar-link active"> Home Page</a>
+        <a href="database.html" class="sidebar-link"> Database</a>
+        <a href="calendar.html" class="sidebar-link"> Calendar</a>
+    </div>
+    
+    <!-- 🏢 2. ฟอร์มกรอกข้อมูลตรงกลาง -->
+    <div class="center-form-panel">
+        <div class="container">
+            <h2 id="formTitle">From Company</h2>
+            <div id="editModeAlert" style="display: none;"><span class="edit-badge">Edit</span> Changes will not take effect until saved</div>
+            
+            <form id="companyForm">
+                <input type="hidden" id="companyId">
+                <div class="section-header" onclick="toggleSection('companySection', 'toggleCompBtn')">
+                    <span class="section-title"> Company Information</span>
+                    <button type="button" id="toggleCompBtn" class="btn-toggle">Hide [+]</button>
+                </div>
+                <div id="companySection" class="collapsible-content">
+                    <div class="form-group"><label>Company (TH)</label><input type="text" id="compNameTh"></div>
+                    <div class="form-group"><label>Company (EN)</label><input type="text" id="compNameEn"></div>
+                    <div class="form-group"><label>Address (TH)</label><input type="text" id="compAddrTh"></div>
+                    <div class="form-group"><label>Address (EN)</label><input type="text" id="compAddrEn"></div>
+                    <div class="form-group"><label>Tax ID</label><input type="text" id="taxId"></div>
+                </div>
+
+                <div class="section-header" onclick="toggleSection('contactWrapperSection', 'toggleContBtn')">
+                    <span class="section-title"> Contact Information</span>
+                    <button type="button" id="toggleContBtn" class="btn-toggle">Hide [+]</button>
+                </div>
+                <div id="contactWrapperSection" class="collapsible-content">
+                    <div id="contactContainer"></div>
+                    <button type="button" class="btn-add" style="width:100%; padding: 8px; font-size: 0.9rem; margin-bottom: 10px;" onclick="addContactCard()"> Add Contact</button>
+                </div>
+                <button type="submit" id="submitBtn" class="btn-submit"> Save</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 🔔 3. บอร์ดแสดงผลการแจ้งเตือนฝั่งขวา -->
+    <div class="right-notifications-panel">
+        <div class="alert-board-box">
+            <div class="board-sub-title"><span>Calendar</span></div>
+            <div class="today-alert-box" id="todayAlertContainer"><p class="no-alert-text">✅ No notifications</p></div>
+        </div>
+
+        <div class="software-alert-box">
+            <div class="board-sub-title"><span>Software</span></div>
+            <div class="software-scroll-area" id="softwareAlertContainer"><p class="no-alert-text">✅ No notifications</p></div>
+        </div>
+        
+        <div class="project-board-box">
+            <div class="board-sub-title">
+                <span>Project</span>
+                <span id="projectBoardCount" class="project-board-badge">Total Count: 0 Project</span>
+            </div>
+            <div class="project-scroll-area" id="boardProjectList"><p class="no-project-text">✅ No notifications</p></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleSection(sectionId, buttonId) {
+        const content = document.getElementById(sectionId);
+        const button = document.getElementById(buttonId);
+        if (content.style.display === "block") {
+            content.style.display = "none";
+            button.innerText = "Hide [+]";
+            button.style.background = "#fff";
+        } else {
+            content.style.display = "block";
+            button.innerText = "Unhide [-]";
+            button.style.background = "#fff";
+        }
+    }
+
+    function addInputField(btn, type, val = '') {
+        const parent = btn.parentElement.parentElement;
+        const inputGroup = document.createElement('div');
+        inputGroup.className = 'input-group';
+        
+        const input = document.createElement('input');
+        input.type = type === 'email' ? 'email' : 'tel';
+        input.className = type === 'email' ? 'contEmail' : 'contPhone';
+        input.value = val;
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'btn-remove';
+        removeBtn.innerText = '-';
+        removeBtn.onclick = function() { inputGroup.remove(); };
+
+        inputGroup.appendChild(input);
+        inputGroup.appendChild(removeBtn);
+        parent.appendChild(inputGroup);
+    }
+
+    function addContactCard(data = null) {
+        const container = document.getElementById('contactContainer');
+        const card = document.createElement('div');
+        card.className = 'contact-card';
+        card.innerHTML = `
+            <button type="button" class="btn-remove" style="position:absolute; top:10px; right:10px;" onclick="this.parentElement.remove()">Delete</button>
+            <div class="form-group"><label>Full Name (TH)</label><input type="text" class="contNameTh" value="${data ? data.nameTh : ''}"></div>
+            <div class="form-group"><label>Full Name (EN)</label><input type="text" class="contNameEn" value="${data ? data.nameEn : ''}"></div>
+            <div class="form-group">
+                <label>Position</label>
+                <select class="contRole">
+                    <option value="" disabled selected>Position...</option>
+                    <option value="Managing Director">Managing Director</option>
+                    <option value="General Manager">General Manager</option>
+                    <option value="Purchasing Manager">Purchasing Manager</option>
+                    <option value="Purchasing Officer">Purchasing Officer</option>
+                    <option value="HR Manager">HR Manager</option>
+                    <option value="Accounting/Finance Manager">Accounting/Finance Manager</option>
+                    <option value="IT Coordinator">IT Coordinator</option>
+                    <option value="IT Manager">IT Manager</option>
+                    <option value="IT Support">IT Support</option>
+                    <option value="Admin Manager">Admin Manager</option>
+                    <option value="Others">Others</option>
+                </select>
+            </div>
+            <div class="form-group"><label>Email</label><div class="email-list"></div></div>
+            <div class="form-group"><label>Phone</label><div class="phone-list"></div></div>
+            <div class="form-group"><label>LINE</label><input type="text" class="contLine" value="${data ? data.line : ''}"></div>`;
+        
+        container.appendChild(card);
+        if(data && data.role) card.querySelector('.contRole').value = data.role;
+
+        const emailList = card.querySelector('.email-list');
+        const phoneList = card.querySelector('.phone-list');
+
+        if (data && data.emails && data.emails.length > 0) {
+            data.emails.forEach((email, i) => {
+                const group = document.createElement('div');
+                group.className = 'input-group';
+                group.innerHTML = `<input type="email" class="contEmail" value="${email}">`;
+                group.innerHTML += i === 0 ? `<button type="button" class="btn-add" onclick="addInputField(this, 'email')">+</button>` : `<button type="button" class="btn-remove" onclick="this.parentElement.remove()">-</button>`;
+                emailList.appendChild(group);
+            });
+        } else {
+            emailList.innerHTML = `<div class="input-group"><input type="email" class="contEmail"><button type="button" class="btn-add" onclick="addInputField(this, 'email')">+</button></div>`;
+        }
+
+        if (data && data.phones && data.phones.length > 0) {
+            data.phones.forEach((phone, i) => {
+                const group = document.createElement('div');
+                group.className = 'input-group';
+                group.innerHTML = `<input type="tel" class="contPhone" value="${phone}">`;
+                group.innerHTML += i === 0 ? `<button type="button" class="btn-add" onclick="addInputField(this, 'phone')">+</button>` : `<button type="button" class="btn-remove" onclick="this.parentElement.remove()">-</button>`;
+                phoneList.appendChild(group);
+            });
+        } else {
+            phoneList.innerHTML = `<div class="input-group"><input type="tel" class="contPhone"><button type="button" class="btn-add" onclick="addInputField(this, 'phone')">+</button></div>`;
+        }
+    }
+
+    function checkTodayAlerts() {
+        const container = document.getElementById('todayAlertContainer');
+        const calendarDb = JSON.parse(localStorage.getItem('calendarDatabase')) || [];
+        const today = new Date();
+        const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+
+        let todayEvents = calendarDb.filter(ev => ev.date === todayStr);
+        if (todayEvents.length === 0) {
+            container.innerHTML = '<p class="no-alert-text">✅ No notifications</p>';
+            return;
+        }
+
+        container.innerHTML = '';
+        todayEvents.forEach(ev => {
+            const div = document.createElement('div');
+            div.className = 'alert-item';
+            div.innerHTML = `
+                <div>
+                    <strong> Company:</strong> ${ev.companyName} <br> 
+                    <strong> Details:</strong> ${ev.text}
+                    <br><strong>Time:</strong> ${ev.time || '-'} น.
+                </div>
+    
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    function markEventAsDone(eventId) {
+        let calendarDb = JSON.parse(localStorage.getItem('calendarDatabase')) || [];
+        calendarDb = calendarDb.filter(ev => ev.id !== eventId);
+        localStorage.setItem('calendarDatabase', JSON.stringify(calendarDb));
+        alert(" Event completed successfully!");
+        checkTodayAlerts();
+    }
+
+    function checkSoftwareRenewalAlerts() {
+        const container = document.getElementById('softwareAlertContainer');
+        const systemDb = JSON.parse(localStorage.getItem('systemDatabase')) || [];
+        const companyDb = JSON.parse(localStorage.getItem('companyDatabase')) || [];
+        const today = new Date();
+        const currentMonth = today.getMonth();
+        const alertMonths = [currentMonth, (currentMonth + 1) % 12, (currentMonth + 2) % 12];
+        let alertCount = 0;
+
+        systemDb.forEach(sys => {
+            if (sys.softwares && sys.softwares.length > 0) {
+                sys.softwares.forEach(soft => {
+                    const softwareDate = new Date(soft.date);
+                    if (!isNaN(softwareDate) && alertMonths.includes(softwareDate.getMonth())) {
+                        if (alertCount === 0) container.innerHTML = '';
+                        alertCount++;
+                        const compData = companyDb.find(c => c.id.toString() === sys.companyId.toString());
+                        const compName = compData ? compData.compNameEn : 'Unspecified Company';
+                        const div = document.createElement('div');
+                        div.className = 'software-alert-item';
+                                            div.innerHTML = `
+                        <div>
+                            <strong>Product:</strong> ${soft.name} (${soft.qty || 1} Lic)<br>
+                            <strong>Company:</strong> ${compName}
+                        </div>
+                        <span class="software-date-highlight">Expire: ${new Date(soft.date).toLocaleDateString('en-EN', {year: 'numeric', month: 'short', day: 'numeric'})}</span>
+                    `;
+                    
+                        container.appendChild(div);
+                    }
+                });
+            }
+        });
+    }
+
+    function renderMainProjectBoard() {
+        const boardContainer = document.getElementById('boardProjectList');
+        const projectDb = JSON.parse(localStorage.getItem('projectDatabase')) || [];
+        const companyDb = JSON.parse(localStorage.getItem('companyDatabase')) || [];
+        
+        const activeProjects = projectDb.filter(proj => !proj.hideOnDashboard);
+        document.getElementById('projectBoardCount').innerText = `Count: ${activeProjects.length} Project`;
+
+        if (activeProjects.length === 0) {
+            boardContainer.innerHTML = '<p class="no-project-text">✅ No notifications</p>';
+            return;
+        }
+        boardContainer.innerHTML = '';
+
+        activeProjects.sort((a, b) => b.id - a.id).forEach(proj => {
+            const compData = companyDb.find(c => c.id.toString() === proj.companyId.toString());
+
+            const div = document.createElement('div');
+            div.className = 'main-project-card';
+            div.innerHTML = `
+                <div class="project-header-flex">
+                    <div class="main-project-name">Project: ${proj.name}</div>
+                    <button class="btn-done-check" onclick="markProjectAsDone(${proj.id})">✔️ Done</button>
+                </div>
+                <div class="main-project-company">Company: ${compData ? compData.compNameEn : 'General'}</div>
+                <div class="main-project-grid">
+                    <div><strong> Project Type:</strong> ${proj.type}</div>
+                    <div><strong> Budget:</strong> ${Number(proj.budget).toLocaleString()} บาท</div>
+                    <div><strong> Timeline:</strong> ${proj.startDate || '-'} To ${proj.endDate || '-'}</div>
+                    <div><strong> Product:</strong> ${proj.products && proj.products.length > 0 ? proj.products.join(', ') : '-'}</div>
+                    <div><strong> Details:</strong> ${proj.notes || '-'}</div>
+                </div>
+            `;
+            boardContainer.appendChild(div);
+        });
+    }
+
+    function markProjectAsDone(projectId) {
+        let projectDb = JSON.parse(localStorage.getItem('projectDatabase')) || [];
+        projectDb = projectDb.map(proj => {
+            if (proj.id === projectId) {
+                proj.hideOnDashboard = true;
+            }
+            return proj;
+        });
+        localStorage.setItem('projectDatabase', JSON.stringify(projectDb));
+        alert("Done");
+        renderMainProjectBoard();
+    }
+
+    window.onload = function() {
+        checkTodayAlerts();
+        checkSoftwareRenewalAlerts();
+        renderMainProjectBoard();
+
+        const editDataStr = localStorage.getItem('editModeData');
+        if (editDataStr) {
+            const company = JSON.parse(editDataStr);
+            document.getElementById('companyId').value = company.id;
+            document.getElementById('compNameTh').value = company.compNameTh;
+            document.getElementById('compNameEn').value = company.compNameEn;
+            document.getElementById('compAddrTh').value = company.compAddrTh;
+            document.getElementById('compAddrEn').value = company.compAddrEn;
+            document.getElementById('taxId').value = company.taxId;
+            toggleSection('companySection', 'toggleCompBtn');
+            toggleSection('contactWrapperSection', 'toggleContBtn');
+            if (company.contacts) {
+                document.getElementById('contactContainer').innerHTML = '';
+                company.contacts.forEach(contact => { addContactCard(contact); });
+            }
+            document.getElementById('formTitle').innerText = ' Edit';
+            document.getElementById('submitBtn').innerText = ' Save';
+            document.getElementById('editModeAlert').style.display = 'block';
+        } else {
+            addContactCard();
+        }
+    };
+
+    document.getElementById('companyForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const contacts = [];
+        document.querySelectorAll('.contact-card').forEach(card => {
+            const nameThVal = card.querySelector('.contNameTh').value.trim();
+            if (nameThVal !== "") {
+                contacts.push({
+                    nameTh: nameThVal,
+                    nameEn: card.querySelector('.contNameEn').value.trim(),
+                    role: card.querySelector('.contRole').value,
+                    emails: Array.from(card.querySelectorAll('.contEmail')).map(i => i.value.trim()).filter(v => v !== ""),
+                    phones: Array.from(card.querySelectorAll('.contPhone')).map(i => i.value.trim()).filter(v => v !== ""),
+                    line: card.querySelector('.contLine').value.trim()
+                });
+            }
+        });
+
+        const targetId = document.getElementById('companyId').value;
+        const compNameThValue = document.getElementById('compNameTh').value.trim();
+        const finalCompanyId = targetId ? parseInt(targetId) : Date.now();
+
+        if (compNameThValue !== "") {
+            let companyDb = JSON.parse(localStorage.getItem('companyDatabase')) || [];
+            const companyData = {
+                id: finalCompanyId,
+                compNameTh: compNameThValue,
+                compNameEn: document.getElementById('compNameEn').value.trim(),
+                compAddrTh: document.getElementById('compAddrTh').value,
+                compAddrEn: document.getElementById('compAddrEn').value,
+                taxId: document.getElementById('taxId').value,
+                contacts: contacts,
+                companyOwner: ""
+            };
+
+            if (targetId) {
+                companyDb = companyDb.map(item => item.id === parseInt(targetId) ? companyData : item);
+                localStorage.removeItem('editModeData');
+            } else {
+                companyDb.push(companyData);
+            }
+            
+            localStorage.setItem('companyDatabase', JSON.stringify(companyDb));
+            alert(' Done');
+        }
+        window.location.href = 'database.html';
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f7faf8; margin: 0; padding: 20px; color: #000000; }
+        .container { max-width: 1550px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
+        h2 { color: #000000; border-bottom: 3px solid #ffb3c6; padding-bottom: 8px; margin-top: 0; margin-bottom: 20px; }
+        h3 { color: #000000; font-size: 1.05rem; margin: 0; font-weight: bold; }
+        
+        .top-navbar { background: #c9eed7; padding: 12px 20px; border-radius: 6px; margin-bottom: 20px; display: flex; align-items: center; border-left: 4px solid #000000; gap: 20px; border-top: 1px solid #b2e4c4; border-right: 1px solid #b2e4c4; border-bottom: 1px solid #b2e4c4; }
+        .nav-link-direct { text-decoration: none; color: #000000; font-weight: bold; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 6px; }
+        .nav-link-direct:hover { text-decoration: underline; }
+        .company-badge { background: #ffd1dc; color: #000000; padding: 10px 15px; border-radius: 6px; font-weight: bold; margin-bottom: 15px; font-size: 1.05rem; border-left: 4px solid #ffb3c6; border-top: 1px solid #f3e8eb; border-right: 1px solid #f3e8eb; border-bottom: 1px solid #f3e8eb; }
+        
+        .workspace-grid { display: flex; gap: 30px; align-items: flex-start; margin-top: 15px; }
+        .left-forms-column { flex: 1; max-width: 600px; display: flex; flex-direction: column; gap: 12px; }
+        .right-history-column { flex: 1.3; display: flex; flex-direction: column; gap: 20px; }
+        .history-section-box { background: #fff; padding: 20px; border-radius: 6px; border: 2px solid #c9eed7; }
+        .history-title-area { font-size: 1.1rem; font-weight: bold; color: #000000; margin-top: 0; margin-bottom: 12px; border-bottom: 2px solid #000000; padding-bottom: 6px; }
+        .scroll-area-box { max-height: calc(50vh - 160px); min-height: 250px; overflow-y: auto; padding-right: 5px; }
+
+        .form-group { margin-bottom: 12px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 0.85rem; color: #000000; }
+        input[type="text"], input[type="number"], input[type="date"], select, textarea { width: 100%; padding: 8px 10px; border: 2px solid #c9eed7; border-radius: 4px; box-sizing: border-box; font-size: 0.9rem; font-family: inherit; background: #fff; color: #000000; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: #ffb3c6; }
+        
+        .btn-toggle-form { background: #c9eed7; color: #000000; border: 1px solid #b2e4c4; padding: 10px 15px; border-radius: 4px; font-size: 0.9rem; font-weight: bold; cursor: pointer; width: 100%; text-align: left; display: flex; justify-content: space-between; align-items: center; }
+        .collapsible-form-container { display: none; padding: 15px; border: 2px solid #c9eed7; border-top: none; border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; background-color: #fff; }
+        .collapsible-mini-header { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 2px solid #ffd1dc; padding: 10px 15px; border-radius: 6px; cursor: pointer; user-select: none; }
+        .btn-mini-toggle { background: #ffd1dc; color: #000000; border: 1px solid #ffb3c6; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: bold; cursor: pointer; }
+        .collapsible-mini-body { display: none; padding: 15px; border: 2px solid #ffd1dc; border-top: none; border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; background: #fff; }
+
+        .date-range-group { display: flex; gap: 15px; }
+        .date-range-group .form-group { flex: 1; margin-bottom: 0; }
+        .input-group { display: flex; gap: 6px; margin-bottom: 6px; align-items: center; }
+        .input-group .field-name { flex: 2; }
+        .input-group .field-qty { flex: 0.6; min-width: 85px; }
+        .input-group .field-date { flex: 1; }
+        
+        .btn-add { background: #c9eed7; color: #000000; border: 1px solid #b2e4c4; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-size: 0.95rem; display: flex; align-items: center; justify-content: center; height: 34px; box-sizing: border-box; font-weight: bold; }
+        .btn-remove { background: #ffd1dc; color: #000000; border: 1px solid #ffb3c6; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-size: 0.95rem; display: flex; align-items: center; justify-content: center; height: 34px; box-sizing: border-box; font-weight: bold; }
+        .btn-save-project { width: 100%; background: #c9eed7; color: #000000; border: 1px solid #b2e4c4; padding: 10px; font-weight: bold; border-radius: 4px; cursor: pointer; margin-top: 10px; }
+        .btn-save-project:hover { background: #b2e4c4; }
+        
+        .action-right-wrapper { display: flex; justify-content: flex-end; margin-top: 10px; }
+        .btn-mini-save-blue { background: #c9eed7; color: #000000; border: 1px solid #b2e4c4; padding: 5px 12px; font-weight: bold; border-radius: 4px; cursor: pointer; font-size: 0.75rem; }
+        .btn-mini-save-blue:hover { background: #b2e4c4; }
+        .btn-mini-save-orange { background: #ffd1dc; color: #000000; border: 1px solid #ffb3c6; padding: 5px 12px; font-weight: bold; border-radius: 4px; cursor: pointer; font-size: 0.75rem; }
+        .btn-mini-save-orange:hover { background: #ffb3c6; }
+        
+        .project-card { border: 1px solid #dcdde1; background: #fff; padding: 12px; border-radius: 6px; margin-bottom: 10px; position: relative; border-left: 5px solid #ffb3c6; }
+        .project-title { font-size: 1rem; font-weight: bold; color: #000000; margin-bottom: 6px; padding-right: 180px; }
+        .project-grid { display: grid; grid-template-columns: 1fr; gap: 5px; font-size: 0.85rem; background: #fffafb; padding: 8px; border-radius: 4px; border: 1px dashed #ffb3c6; }
+        
+        .project-actions { position: absolute; top: 12px; right: 12px; display: flex; gap: 5px; }
+        .btn-edit-project, .btn-del-project, .btn-del-system { color: #000000; border: 1px solid #000000; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 0.75rem; font-weight: bold; background: #fff; }
+        .btn-edit-project:hover { background: #c9eed7; }
+        .btn-del-project:hover { background: #ffd1dc; }
+        
+        .system-row-item { background: #fff; border: 2px solid #c9eed7; border-radius: 6px; padding: 12px 15px; margin-bottom: 12px; position: relative; box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
+        .system-row-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #edf2f7; padding-bottom: 6px; margin-bottom: 8px; }
+        .system-order-num { font-size: 0.9rem; font-weight: bold; color: #000000; background: #ffd1dc; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; margin-right: 6px; border: 1px solid #ffb3c6; }
+        .system-order-title { font-size: 0.9rem; font-weight: bold; color: #000000; }
+        .btn-del-system-row { background: transparent; color: #000000; border: 1px solid #000000; cursor: pointer; font-size: 0.75rem; font-weight: bold; padding: 2px 6px; border-radius: 4px; }
+        .btn-del-system-row:hover { background: #ffd1dc; }
+        .system-list-container { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; }
+        
+        .item-list-display { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px dashed #cbd5e0; font-size: 0.85rem; color: #000000; }
+        .date-badge-software { background: #f0fbf4; color: #000000; border: 1px solid #b2e4c4; min-width: 105px; text-align: center; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; }
+        .date-badge-hardware { background: #fff5f6; color: #000000; border: 1px solid #ffb3c6; min-width: 105px; text-align: center; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; }
+        .system-notes-badge { background: #f7faf8; color: #000000; padding: 5px 8px; border-radius: 4px; margin-top: 6px; font-size: 0.78rem; border-left: 3px solid #b2e4c4; border-top: 1px solid #edf6f0; border-right: 1px solid #edf6f0; border-bottom: 1px solid #edf6f0; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="top-navbar">
+        <a href="index.html" class="nav-link-direct">Home Page</a>
+        <a href="database.html" class="nav-link-direct" style="color: #000000;">| Database</a>
+    </div>
+
+    <h2>Project</h2>
+    <div id="companyDisplay" class="company-badge">Company</div>
+
+    <div class="workspace-grid">
+        <div class="left-forms-column">
+            <button type="button" id="toggleFormBtn" class="btn-toggle-form" onclick="toggleProjectForm()">
+                <span>Project</span><span id="toggleStatusText">Hide [+]</span>
+            </button>
+            <div id="collapsibleForm" class="collapsible-form-container">
+                <form id="projectForm">
+                    <h3>New Project</h3>
+                    <input type="hidden" id="projectId">
+                    <div class="form-group"><label>Project Name</label><input type="text" id="projName" required></div>
+                    
+                    <div class="form-group">
+                        <label>Project Categories</label>
+                        <select id="projType" required>
+                            <option value="Web Application & Portal">Web Application & Portal Deployment</option>
+                            <option value="Mobile Application (iOS/Android)">Mobile Application (iOS/Android) Development</option>
+                            <option value="Desktop & Enterprise Software">Desktop & Enterprise Software Development</option>
+                            <option value="ERP / CRM Enterprise System">ERP / CRM Enterprise System Integration</option>
+                            <option value="HRMS & Payroll System Deployment">HRMS & Payroll System Deployment</option>
+                            <option value="Accounting & Financial Software">Accounting & Financial Software Implementation</option>
+                            <option value="Cloud Computing & DevOps">Cloud Migration & DevOps Infrastructure</option>
+                            <option value="Server & Data Center Implementation">Server & Data Center Implementation</option>
+                            <option value="Network & Infrastructure Setup">Network Hardware & Infrastructure Architecture Setup</option>
+                            <option value="Cybersecurity Security System">Cybersecurity & Threat Protection Implementation</option>
+                            <option value="PDPA & Data Governance Compliance">PDPA & Data Governance Law Compliance Audit</option>
+                            <option value="Backup & Disaster Recovery (DR Site)">Backup Data & Disaster Recovery (DR Site) Plan</option>
+                            <option value="Business Intelligence & Analytics">Business Intelligence (BI) Dashboard & Data Analytics</option>
+                            <option value="AI & Machine Learning Integration">Artificial Intelligence (AI) & Machine Learning Integration</option>
+                            <option value="RPA Process Automation Development">Robotic Process Automation (RPA) Development</option>
+                            <option value="Hardware & Office Client Setup">PC Hardware Procurement & Office Client Workstation Setup</option>
+                            <option value="CCTV & Physical Access Control">CCTV Security Camera & Physical Access Control Installation</option>
+                            <option value="IoT & Smart Automation Deployment">Internet of Things (IoT) & Smart Factory Automation Deployment</option>
+                            <option value="IT Consulting & System Architecture">Professional IT Consulting & System Architecture Design</option>
+                            <option value="IT MA & Maintenance Support Outsourcing">Annual IT MA Contract & Maintenance Support Outsourcing</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group date-range-group">
+                        <div class="form-group"><label>StartDate</label><input type="date" id="projStartDate" required></div>
+                        <div class="form-group"><label>EndDate</label><input type="date" id="projEndDate" required></div>
+                    </div>
+                    <div class="form-group" style="margin-top: 10px;">
+                        <label>Product</label>
+                        <div id="productInputList">
+                            <div class="input-group">
+                                <input type="text" class="projProduct" placeholder="Product Name..." required>
+                                <button type="button" class="btn-add" onclick="addDynamicField('productInputList', 'projProduct', 'text', 'Product Name...')">+</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group"><label>Budget</label><input type="number" id="projBudget" required></div>
+                    <div class="form-group"><label>Details</label><textarea id="projNotes" rows="2"></textarea></div>
+                    <button type="submit" id="submitProjectBtn" class="btn-save-project">Save</button>
+                </form>
+            </div>
+
+            <div class="collapsible-mini-header" onclick="toggleMiniSection('collapsibleSoftwareBody', 'toggleSoftBtn')">
+                <h3>Software</h3><button type="button" id="toggleSoftBtn" class="btn-mini-toggle">Hide [+]</button>
+            </div>
+            <div id="collapsibleSoftwareBody" class="collapsible-mini-body">
+                <form id="softwareForm">
+                    <div class="form-group">
+                        <div id="softwareInputList">
+                            <div class="input-group">
+                                <input type="text" class="sysSoftwareName field-name" placeholder="Software Name" required>
+                                <input type="number" class="sysSoftwareQty field-qty" placeholder="Unit" min="1" value="1" required>
+                                <input type="date" class="sysSoftwareDate field-date" required>
+                                <button type="button" class="btn-add" onclick="addDynamicSoftwareRow()">+</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group"><label>Details</label><textarea id="sysSoftwareNotes" rows="2"></textarea></div>
+                    <div class="action-right-wrapper"><button type="submit" class="btn-mini-save-blue">Save</button></div>
+                </form>
+            </div>
+
+            <div class="collapsible-mini-header" onclick="toggleMiniSection('collapsibleHardwareBody', 'toggleHardBtn')">
+                <h3>Hardware</h3><button type="button" id="toggleHardBtn" class="btn-mini-toggle">Hide [+]</button>
+            </div>
+            <div id="collapsibleHardwareBody" class="collapsible-mini-body">
+                <form id="hardwareForm">
+                    <div class="form-group">
+                        <div id="hardwareInputList">
+                            <div class="input-group">
+                                <input type="text" class="sysHardwareName field-name" placeholder="Hardware Name" required>
+                                <input type="number" class="sysHardwareQty field-qty" placeholder="Unit" min="1" value="1" required>
+                                <input type="date" class="sysHardwareDate field-date" required>
+                                <button type="button" class="btn-add" onclick="addDynamicHardwareRow()">+</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group"><label>Details</label><textarea id="sysHardwareNotes" rows="2"></textarea></div>
+                    <div class="action-right-wrapper"><button type="submit" class="btn-mini-save-orange">Save</button></div>
+                </form>
+            </div>
+        </div>
+
+        <div class="right-history-column">
+            <div class="history-section-box">
+                <div class="history-title-area">Total Project</div>
+                <div class="scroll-area-box" id="projectResults"></div>
+            </div>
+            <div class="history-section-box">
+                <div class="history-title-area">Total System</div>
+                <div class="scroll-area-box" id="systemResults"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const currentCompanyId = urlParams.get('companyId');
+
+    function toggleProjectForm(forceState = null) {
+        const formContainer = document.getElementById('collapsibleForm');
+        const statusText = document.getElementById('toggleStatusText');
+        const toggleBtn = document.getElementById('toggleFormBtn');
+        if (forceState === 'open' || (forceState === null && formContainer.style.display !== "block")) {
+            formContainer.style.display = "block"; statusText.innerText = "Hide [-]"; toggleBtn.style.background = "#fff"; toggleBtn.style.color = "#000"; toggleBtn.style.border = "1px solid #000";
+        } else {
+            formContainer.style.display = "none"; statusText.innerText = "Unhide [+]"; toggleBtn.style.background = "#c9eed7"; toggleBtn.style.color = "#000"; toggleBtn.style.border = "1px solid #b2e4c4";
+        }
+    }
+
+    function toggleMiniSection(bodyId, buttonId) {
+        const bodyBlock = document.getElementById(bodyId);
+        const button = document.getElementById(buttonId);
+        bodyBlock.style.display = bodyBlock.style.display === "block" ? "none" : "block";
+        button.innerText = bodyBlock.style.display === "block" ? "Hide [-]" : "Unhide [+]";
+    }
+
+    function addDynamicField(containerId, className, inputType, placeholderText, value = '') {
+        const container = document.getElementById(containerId);
+        const group = document.createElement('div');
+        group.className = 'input-group';
+        group.innerHTML = `<input type="${inputType}" class="${className}" placeholder="${placeholderText}" value="${value}" required><button type="button" class="btn-remove" onclick="this.parentElement.remove()">-</button>`;
+        container.appendChild(group);
+    }
+
+    function addDynamicSoftwareRow() {
+        const container = document.getElementById('softwareInputList');
+        const group = document.createElement('div');
+        group.className = 'input-group';
+        group.innerHTML = `<input type="text" class="sysSoftwareName field-name" placeholder="Software Name" required><input type="number" class="sysSoftwareQty field-qty" placeholder="จำนวน" min="1" value="1" required><input type="date" class="sysSoftwareDate field-date" required><button type="button" class="btn-remove" onclick="this.parentElement.remove()">-</button>`;
+        container.appendChild(group);
+    }
+
+    function addDynamicHardwareRow() {
+        const container = document.getElementById('hardwareInputList');
+        const group = document.createElement('div');
+        group.className = 'input-group';
+        group.innerHTML = `<input type="text" class="sysHardwareName field-name" placeholder="Hardware Name" required><input type="number" class="sysHardwareQty field-qty" placeholder="จำนวน" min="1" value="1" required><input type="date" class="sysHardwareDate field-date" required><button type="button" class="btn-remove" onclick="this.parentElement.remove()">-</button>`;
+        container.appendChild(group);
+    }
+
+    function renderProjects() {
+        const resultsContainer = document.getElementById('projectResults');
+        resultsContainer.innerHTML = '';
+        const projectDb = JSON.parse(localStorage.getItem('projectDatabase')) || [];
+        const filtered = projectDb.filter(proj => proj.companyId === currentCompanyId);
+        
+        if (filtered.length === 0) { resultsContainer.innerHTML = '<p style="color:#000000; text-align:center; padding-top:15px; font-size:0.9rem; font-style: italic;">No Project</p>'; return; }
+        
+        filtered.forEach(proj => {
+            const card = document.createElement('div');
+            card.className = 'project-card';
+            card.innerHTML = `<div class="project-title">Project: ${proj.name}</div><div class="project-actions"><button class="btn-edit-project" onclick="editProject(${proj.id})">Edit</button><button class="btn-del-project" onclick="deleteProject(${proj.id})">Delete</button></div><div class="project-grid"><div><strong>Project Type:</strong> ${proj.type}</div><div><strong>Budget:</strong> ${Number(proj.budget).toLocaleString()} บาท</div><div><strong>Product:</strong> ${proj.products && proj.products.length > 0 ? proj.products.join(', ') : '-'}</div><div><strong>Details:</strong> ${proj.notes || '-'}</div></div>`;
+            resultsContainer.appendChild(card);
+        });
+    }
+
+    function renderSystems() {
+        const RedResultsContainer = document.getElementById('systemResults');
+        RedResultsContainer.innerHTML = '';
+        const systemDb = JSON.parse(localStorage.getItem('systemDatabase')) || [];
+        const filtered = systemDb.filter(sys => sys.companyId === currentCompanyId);
+        
+        if (filtered.length === 0) { RedResultsContainer.innerHTML = '<p style="color:#000000; text-align:center; padding-top:15px; font-size:0.9rem; font-style: italic;">No History</p>'; return; }
+        
+        filtered.forEach((sys, index) => {
+            let itemsHtml = '';
+            let noteHtml = '';
+            
+            if (sys.softwares && sys.softwares.length > 0) {
+                sys.softwares.forEach(s => { 
+                    itemsHtml += `<div class="item-list-display"><span>Software: ${s.name} (${s.qty || 1} Lic)</span><span class="date-badge-software">Expire: ${new Date(s.date).toLocaleDateString('en-EN')}</span></div>`; 
+                });
+                if(sys.softwareNotes) noteHtml += `<div class="system-notes-badge">Details: ${sys.softwareNotes}</div>`;
+            }
+            if (sys.hardwares && sys.hardwares.length > 0) {
+                sys.hardwares.forEach(h => { 
+                    itemsHtml += `<div class="item-list-display"><span>Hardware: ${h.name} (${h.qty || 1} Unit)</span><span class="date-badge-hardware">Expire: ${new Date(h.date).toLocaleDateString('th-TH')}</span></div>`; 
+                });
+                if(sys.hardwareNotes) noteHtml += `<div class="system-notes-badge">Details: ${sys.hardwareNotes}</div>`;
+            }
+            
+            if (itemsHtml !== '') {
+                const card = document.createElement('div'); 
+                card.className = 'system-row-item';
+                card.innerHTML = `
+                    <div class="system-row-header">
+                        <div class="system-order-title"><span class="system-order-num">${index + 1}</span> List</div>
+                        <button class="btn-del-system-row" onclick="deleteSystem(${sys.id})">Delete</button>
+                    </div>
+                    <div class="system-list-container">
+                        ${itemsHtml}
+                    </div>
+                    ${noteHtml}
+                `;
+                RedResultsContainer.appendChild(card);
+            }
+        });
+    }
+
+    document.getElementById('projectForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const products = Array.from(document.querySelectorAll('.projProduct')).map(i => i.value.trim()).filter(val => val !== '');
+        const targetProjectId = document.getElementById('projectId').value;
+        let projectDb = JSON.parse(localStorage.getItem('projectDatabase')) || [];
+        
+        const projectData = { id: targetProjectId ? parseInt(targetProjectId) : Date.now(), companyId: currentCompanyId, name: document.getElementById('projName').value.trim(), type: document.getElementById('projType').value, startDate: document.getElementById('projStartDate').value, endDate: document.getElementById('projEndDate').value, products: products, budget: document.getElementById('projBudget').value, notes: document.getElementById('projNotes').value.trim() };
+        
+        if (targetProjectId) {
+            projectDb = projectDb.map(p => p.id === parseInt(targetProjectId) ? projectData : p);
+        } else {
+            projectDb.push(projectData);
+        }
+        localStorage.setItem('projectDatabase', JSON.stringify(projectDb));
+        alert('Done');
+        document.getElementById('projectForm').reset(); toggleProjectForm('close'); renderProjects();
+    });
+
+    document.getElementById('softwareForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const names = Array.from(document.querySelectorAll('.sysSoftwareName')).map(i => i.value.trim());
+        const qtys = Array.from(document.querySelectorAll('.sysSoftwareQty')).map(i => i.value.trim());
+        const dates = Array.from(document.querySelectorAll('.sysSoftwareDate')).map(i => i.value);
+        const dataArr = [];
+        
+        names.forEach((name, idx) => { if (name !== '') dataArr.push({ name: name, qty: qtys[idx], date: dates[idx] }); });
+        
+        let systemDb = JSON.parse(localStorage.getItem('systemDatabase')) || [];
+        const systemData = { id: Date.now(), companyId: currentCompanyId, softwares: dataArr, softwareNotes: document.getElementById('sysSoftwareNotes').value.trim(), hardwares: [], hardwareNotes: '' };
+        
+        systemDb.push(systemData);
+        localStorage.setItem('systemDatabase', JSON.stringify(systemDb));
+        alert('Done');
+        document.getElementById('softwareForm').reset(); toggleMiniSection('collapsibleSoftwareBody', 'toggleSoftBtn'); renderSystems();
+    });
+
+    document.getElementById('hardwareForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const names = Array.from(document.querySelectorAll('.sysHardwareName')).map(i => i.value.trim());
+        const qtys = Array.from(document.querySelectorAll('.sysHardwareQty')).map(i => i.value.trim());
+        const dates = Array.from(document.querySelectorAll('.sysHardwareDate')).map(i => i.value);
+        const dataArr = [];
+        
+        names.forEach((name, idx) => { if (name !== '') dataArr.push({ name: name, qty: qtys[idx], date: dates[idx] }); });
+        
+        let systemDb = JSON.parse(localStorage.getItem('systemDatabase')) || [];
+        const systemData = { id: Date.now(), companyId: currentCompanyId, softwares: [], softwareNotes: '', hardwares: dataArr, hardwareNotes: document.getElementById('sysHardwareNotes').value.trim() };
+        
+        systemDb.push(systemData);
+        localStorage.setItem('systemDatabase', JSON.stringify(systemDb));
+        alert('Done');
+        document.getElementById('hardwareForm').reset(); toggleMiniSection('collapsibleHardwareBody', 'toggleHardBtn'); renderSystems();
+    });
+
+    function editProject(id) {
+        const projectDb = JSON.parse(localStorage.getItem('projectDatabase')) || [];
+        const data = projectDb.find(p => p.id === id);
+        if (data) {
+            toggleProjectForm('open'); document.getElementById('projectId').value = data.id; document.getElementById('projName').value = data.name; document.getElementById('projType').value = data.type; document.getElementById('projBudget').value = data.budget; document.getElementById('projNotes').value = data.notes; document.getElementById('projStartDate').value = data.startDate || ''; document.getElementById('projEndDate').value = data.endDate || '';
+            const productContainer = document.getElementById('productInputList'); productContainer.innerHTML = '';
+            
+            if (data.products && data.products.length > 0) {
+                data.products.forEach((prod, i) => {
+                    if (i === 0) { 
+                        productContainer.innerHTML = `<div class="input-group"><input type="text" class="projProduct" value="${prod}" required><button type="button" class="btn-add" onclick="addDynamicField('productInputList', 'projProduct', 'text', 'ระบุชื่อสินค้า...')">+</button></div>`; 
+                    } else { 
+                        const group = document.createElement('div');
+                        group.className = 'input-group';
+                        group.innerHTML = `<input type="text" class="projProduct" value="${prod}" required><button type="button" class="btn-remove" onclick="this.parentElement.remove()">-</button>`;
+                        productContainer.appendChild(group);
+                    }
+                });
+            } else {
+                productContainer.innerHTML = `<div class="input-group"><input type="text" class="projProduct" placeholder="ระบุชื่อสินค้า/บริการ..." required><button type="button" class="btn-add" onclick="addDynamicField('productInputList', 'projProduct', 'text', 'ระบุชื่อสินค้า...')">+</button></div>`;
+            }
+        }
+    }
+
+    function deleteProject(id) {
+        if (confirm('Confirm Delete')) {
+            let projectDb = JSON.parse(localStorage.getItem('projectDatabase')) || [];
+            projectDb = projectDb.filter(p => p.id !== id);
+            localStorage.setItem('projectDatabase', JSON.stringify(projectDb));
+            renderProjects();
+        }
+    }
+
+    function deleteSystem(id) {
+        if (confirm('Confirm Delete')) {
+            let systemDb = JSON.parse(localStorage.getItem('systemDatabase')) || [];
+            systemDb = systemDb.filter(sys => sys.id !== id);
+            localStorage.setItem('systemDatabase', JSON.stringify(systemDb));
+            renderSystems();
+        }
+    }
+
+    window.onload = function() {
+        if (!currentCompanyId) { window.location.href = 'database.html'; return; }
+        const companyDb = JSON.parse(localStorage.getItem('companyDatabase')) || [];
+        const currentCompany = companyDb.find(item => item.id.toString() === currentCompanyId);
+        if (currentCompany) document.getElementById('companyDisplay').innerText = `Company: ${currentCompany.compNameEn}`;
+        renderProjects(); 
+        renderSystems();
+    };
+</script>
+</body>
+</html>

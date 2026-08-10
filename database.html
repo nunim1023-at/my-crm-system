@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f7faf8; margin: 0; padding: 20px; color: #000000; }
+        .container { max-width: 900px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); position: relative; border: 1px solid #e2e8f0; }
+        .header-area { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #c9eed7; padding-bottom: 8px; margin-bottom: 20px; }
+        h2 { color: #000000; margin: 0; }
+        
+        .company-counter-badge { background: #ffd1dc; color: #000000; border: 1px solid #ffb3c6; padding: 6px 14px; border-radius: 20px; font-size: 0.9rem; font-weight: bold; display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+        
+        .top-navbar { background: #c9eed7; padding: 12px 20px; border-radius: 6px; margin-bottom: 20px; display: flex; align-items: center; border-left: 4px solid #000000; justify-content: space-between; border-top: 1px solid #b2e4c4; border-right: 1px solid #b2e4c4; border-bottom: 1px solid #b2e4c4; }
+        .nav-links-left { display: flex; gap: 20px; }
+        .nav-link-direct { text-decoration: none; color: #000000; font-weight: bold; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 6px; }
+        .nav-link-direct:hover { text-decoration: underline; }
+
+        /* 💾 แผงควบคุมส่งออก-นำเข้าข้อมูล ผ่านแฟลชไดรฟ์ */
+        .flashdrive-sync-panel { display: flex; gap: 10px; }
+        .btn-sync-export { background: #fff; color: #000000; border: 1px solid #000000; padding: 6px 12px; border-radius: 4px; font-size: 0.82rem; font-weight: bold; cursor: pointer; transition: background 0.2s; }
+        .btn-sync-export:hover { background: #ffd1dc; }
+        .btn-sync-import { background: #000000; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; font-size: 0.82rem; font-weight: bold; cursor: pointer; transition: background 0.2s; }
+        .btn-sync-import:hover { background: #ffb3c6; color: #000000; }
+
+        .search-box { display: flex; gap: 10px; margin-bottom: 20px; }
+        .search-box input { flex: 1; padding: 12px; border: 2px solid #c9eed7; border-radius: 4px; font-size: 1rem; color: #000000; }
+        .search-box input:focus { outline: none; border-color: #ffb3c6; }
+        .search-box button { background: #c9eed7; color: #000000; border: 1px solid #b2e4c4; padding: 0 25px; border-radius: 4px; cursor: pointer; font-size: 1rem; font-weight: bold; }
+        .search-box button:hover { background: #b2e4c4; }
+        
+        .company-item { border: 2px solid #c9eed7; background: #fff; padding: 20px; border-radius: 6px; margin-bottom: 20px; }
+        
+        .company-header-wrapper { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 15px; gap: 15px; }
+        .company-title-area { display: flex; flex-direction: column; gap: 4px; }
+        .company-header-th { font-size: 1.25rem; font-weight: bold; color: #000000; margin: 0; }
+        .company-header-en { font-size: 0.95rem; font-weight: bold; color: #7f8c8d; margin: 0; }
+        
+        .company-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; margin-top: 2px; }
+        
+        .btn-mini-project { background: #ffd1dc; color: #000000; border: 1px solid #ffb3c6; text-decoration: none; padding: 5px 10px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; transition: all 0.2s; display: inline-flex; align-items: center; }
+        .btn-mini-project:hover { background: #ffb3c6; }
+        
+        .btn-mini-copy { background: #fff; color: #000000; border: 1px solid #000000; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.75rem; font-weight: bold; transition: all 0.2s; display: inline-flex; align-items: center; }
+        .btn-mini-copy:hover { background: #c9eed7; }
+        .btn-mini-edit { background: #c9eed7; color: #000000; border: 1px solid #b2e4c4; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.75rem; font-weight: bold; transition: all 0.2s; display: inline-flex; align-items: center; }
+        .btn-mini-edit:hover { background: #b2e4c4; }
+        
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; background: #fff; padding: 10px; border-radius: 4px; border: 2px solid #c9eed7; }
+        .info-label { font-weight: bold; color: #000000; font-size: 0.85rem; }
+        .contact-section { margin-top: 10px; border-top: 1px dashed #b2e4c4; padding-top: 10px; }
+        
+        .contact-card-wrapper { display: flex; justify-content: space-between; align-items: center; background: #fff; color: #000000; padding: 12px; margin: 8px 0; border-radius: 4px; font-size: 0.9rem; border: 2px solid #ffd1dc; border-left: 5px solid #ffb3c6; gap: 15px; }
+        .contact-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+        
+        .owner-section { margin-top: 15px; background: #fff; padding: 12px; border-radius: 6px; border: 2px dashed #c9eed7; }
+        .owner-title { font-size: 0.85rem; font-weight: bold; color: #000000; margin-bottom: 6px; display: block; }
+        .owner-group { display: flex; gap: 8px; align-items: center; }
+        .owner-input { flex: 2; padding: 8px 10px; border: 2px solid #c9eed7; border-radius: 4px; font-size: 0.85rem; background-color: #fff; color: #000000; transition: background-color 0.3s, border-color 0.3s; }
+        .owner-input:focus { border-color: #ffb3c6; outline: none; }
+        .owner-input.saved-success { background-color: #c9eed7 !important; border-color: #b2e4c4 !important; }
+        
+        .btn-owner-save { flex: 0.5; background: #c9eed7; color: #000000; border: 1px solid #b2e4c4; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; font-weight: bold; transition: background 0.2s; height: 35px; }
+        .btn-owner-save:hover { background: #b2e4c4; }
+        .btn-owner-clear { flex: 0.5; background: #ffd1dc; color: #000000; border: 1px solid #ffb3c6; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; font-weight: bold; transition: background 0.2s; height: 35px; }
+        .btn-owner-clear:hover { background: #ffb3c6; }
+        
+        .action-bar { display: flex; justify-content: flex-end; margin-top: 15px; border-top: 1px solid #edf2f7; padding-top: 15px; }
+        .btn-delete { background: #fff; color: #000000; border: 1px solid #000000; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .btn-delete:hover { background: #ffd1dc; border-color: #ffb3c6; }
+        .no-data { text-align: center; color: #000000; padding: 20px; font-size: 1.1rem; font-style: italic; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="top-navbar">
+        <div class="nav-links-left">
+            <a href="index.html" class="nav-link-direct" onclick="localStorage.removeItem('editModeData')"> Home Page</a>
+        </div>
+        <div class="flashdrive-sync-panel">
+            <button class="btn-sync-export" onclick="exportBackupData()">Export</button>
+            <button class="btn-sync-import" onclick="document.getElementById('hiddenImportFile').click()">Import</button>
+            <input type="file" id="hiddenImportFile" style="display: none;" accept=".json" onchange="importBackupData(this)">
+        </div>
+    </div>
+    
+    <div class="header-area">
+        <h2>Company Information</h2>
+        <div id="companyCounter" class="company-counter-badge"> Count: 0 Company</div>
+    </div>
+
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search..." onkeypress="handleEnter(event)">
+        <button onclick="renderDatabase()">Search</button>
+    </div>
+
+    <div id="databaseResults"></div>
+</div>
+
+<script>
+    function handleEnter(e) { if (e.key === 'Enter') renderDatabase(); }
+
+    function copyToClipboard(text, btn) {
+        navigator.clipboard.writeText(text).then(() => {
+            const originalText = btn.innerText;
+            btn.innerText = "Copy";
+            setTimeout(() => {
+                btn.innerText = originalText;
+            }, 1500);
+        });
+    }
+
+    function updateCompanyCount() {
+        const companyDb = JSON.parse(localStorage.getItem('companyDatabase')) || [];
+        document.getElementById('companyCounter').innerText = ` Count: ${companyDb.length} Company`;
+    }
+
+    function saveCompanyOwner(companyId, inputId) {
+        const inputElement = document.getElementById(inputId);
+        const ownerName = inputElement.value.trim();
+        
+        if (ownerName === "") { alert("Error"); return; }
+
+        const englishRegex = /^[A-Za-z\s]*$/;
+        if (!englishRegex.test(ownerName)) { alert("Error"); return; }
+
+        let companyDb = JSON.parse(localStorage.getItem('companyDatabase')) || [];
+        companyDb = companyDb.map(c => {
+            if (c.id === companyId) { c.companyOwner = ownerName; }
+            return c;
+        });
+
+        localStorage.setItem('companyDatabase', JSON.stringify(companyDb));
+        inputElement.classList.add('saved-success');
+        alert("Done");
+        renderDatabase();
+    }
+
+    function clearCompanyOwner(companyId, inputId) {
+        if(confirm("Confirm deleting")) {
+            let companyDb = JSON.parse(localStorage.getItem('companyDatabase')) || [];
+            companyDb = companyDb.map(c => {
+                if (c.id === companyId) { c.companyOwner = ""; }
+                return c;
+            });
+
+            localStorage.setItem('companyDatabase', JSON.stringify(companyDb));
+            const inputElement = document.getElementById(inputId);
+            inputElement.value = "";
+            inputElement.classList.remove('saved-success');
+            alert("Done");
+            renderDatabase();
+        }
+    }
+
+    function exportBackupData() {
+        const fullBackup = {
+            companyDatabase: JSON.parse(localStorage.getItem('companyDatabase')) || [],
+            projectDatabase: JSON.parse(localStorage.getItem('projectDatabase')) || [],
+            systemDatabase: JSON.parse(localStorage.getItem('systemDatabase')) || [],
+            calendarDatabase: JSON.parse(localStorage.getItem('calendarDatabase')) || []
+        };
+
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(fullBackup, null, 2));
+        const downloadAnchor = document.createElement('a');
+        downloadAnchor.setAttribute("href", dataStr);
+        downloadAnchor.setAttribute("download", "crm_backup.json");
+        document.body.appendChild(downloadAnchor);
+        downloadAnchor.click();
+        downloadAnchor.remove();
+        alert("Export successful Save crm_backup.json");
+    }
+
+    function importBackupData(input) {
+        const file = input.files;
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const importedData = JSON.parse(e.target.result);
+                if (importedData.companyDatabase) localStorage.setItem('companyDatabase', JSON.stringify(importedData.companyDatabase));
+                if (importedData.projectDatabase) localStorage.setItem('projectDatabase', JSON.stringify(importedData.projectDatabase));
+                if (importedData.systemDatabase) localStorage.setItem('systemDatabase', JSON.stringify(importedData.systemDatabase));
+                if (importedData.calendarDatabase) localStorage.setItem('calendarDatabase', JSON.stringify(importedData.calendarDatabase));
+                
+                alert("Successful");
+                location.reload();
+            } catch (err) {
+                alert("Error: Invalid file format Import failed");
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    function renderDatabase() {
+        updateCompanyCount();
+        
+        const searchInput = document.getElementById('searchInput').value.toLowerCase().trim();
+        const resultsContainer = document.getElementById('databaseResults');
+        resultsContainer.innerHTML = '';
+
+        const db = JSON.parse(localStorage.getItem('companyDatabase')) || [];
+        if (db.length === 0) {
+            resultsContainer.innerHTML = `<p class="no-data"> No Information</p>`;
+            return;
+        }
+
+        let filtered = db.filter(item => item.compNameTh.toLowerCase().includes(searchInput) || item.compNameEn.toLowerCase().includes(searchInput));
+
+        if(filtered.length === 0) {
+            resultsContainer.innerHTML = `<p class="no-data"> No results found</p>`;
+            return;
+        }
+
+        filtered.forEach(company => {
+            const companyText = `Company: ${company.compNameTh} (${company.compNameEn})\nAddress (TH): ${company.compAddrTh}\nAddress (EN): ${company.compAddrEn}\nTax ID: ${company.taxId}`;
+
+            let contactHtml = '';
+            if (company.contacts && company.contacts.length > 0) {
+                company.contacts.forEach((c, idx) => {
+                    const contactText = `Full Name: ${c.nameTh} (${c.nameEn})\nPosition: ${c.role || 'N/A'}\nEmail: ${c.emails ? c.emails.join(', ') : '-'}\nPhone: ${c.phones ? c.phones.join(', ') : '-'}\nLine ID: ${c.line || '-'}`;
+
+                    contactHtml += `
+                        <div class="contact-card-wrapper">
+                                                      <div>
+                                <strong>No. ${idx + 1}:</strong> ${c.nameTh} (${c.nameEn}) <br>
+                                <strong>Position:</strong> ${c.role || '-'} <br>
+                                <strong>Email:</strong> ${c.emails && c.emails.length > 0 ? c.emails.join(', ') : '-'} <br>
+                                <strong>Phone:</strong> ${c.phones && c.phones.length > 0 ? c.phones.join(', ') : '-'} <br>
+                                <strong>Line:</strong> ${c.line || '-'}
+                            </div>                           
+
+                            <div class="contact-actions">
+                                <button class="btn-mini-copy" onclick="copyToClipboard(\`${contactText.replace(/`/g, '\\`').replace(/\${/g, '\\${')}\`, this)">Copy</button>
+                                <button class="btn-mini-edit" onclick="editCompany(${company.id})">Edit</button>
+                            </div>
+                        </div>`;
+                });
+            } else {
+                contactHtml = '<p style="color:#000000; font-size:0.9rem; margin:0; padding: 5px 0; font-style: italic;"> - </p>';
+            }
+
+            const ownerInputId = `owner_input_${company.id}`;
+            const currentOwner = company.companyOwner || '';
+            const savedClass = currentOwner !== '' ? 'saved-success' : '';
+
+            const card = document.createElement('div');
+            card.className = 'company-item';
+            card.innerHTML = `
+                <div class="company-header-wrapper">
+                    <div class="company-title-area">
+                        <div class="company-header-th">${company.compNameTh}</div>
+                        <div class="company-header-en">${company.compNameEn}</div>
+                    </div>
+                    <div class="company-actions">
+                        <a href="project.html?companyId=${company.id}" class="btn-mini-project">Project</a>
+                        <button class="btn-mini-copy" onclick="copyToClipboard(\`${companyText.replace(/`/g, '\\`').replace(/\${/g, '\\${')}\`, this)">Copy</button>
+                        <button class="btn-mini-edit" onclick="editCompany(${company.id})">Edit</button>
+                    </div>
+                </div>
+
+                <div class="info-grid" style="grid-template-columns: 1fr;">
+    <div style="margin-bottom: 4px;"><span class="info-label">Address (TH):</span> <span>${company.compAddrTh || '-'}</span></div>
+    <div style="margin-bottom: 4px;"><span class="info-label">Address (EN):</span> <span>${company.compAddrEn || '-'}</span></div>
+    <div><span class="info-label">Tax ID:</span> <span>${company.taxId || '-'}</span></div>
+</div>
+            
+                <div class="contact-section">
+                    <strong>Contact Name:</strong>
+                    ${contactHtml}
+                </div>
+                
+                <div class="owner-section">
+                    <label class="owner-title"> Owner</label>
+                    <div class="owner-group">
+                        <input type="text" id="${ownerInputId}" class="owner-input ${savedClass}" placeholder="Name owner" value="${currentOwner}">
+                        <button type="button" class="btn-owner-save" onclick="saveCompanyOwner(${company.id}, '${ownerInputId}')">Save</button>
+                        <button type="button" class="btn-owner-clear" onclick="clearCompanyOwner(${company.id}, '${ownerInputId}')">Delete</button>
+                    </div>
+                </div>
+
+                <div class="action-bar">
+                    <button class="btn-delete" onclick="deleteCompany(${company.id})">Delete all</button>
+                </div>`;
+            resultsContainer.appendChild(card);
+                    });
+        }
+
+    function deleteCompany(id) {
+        if(confirm('Confirm Delete')) {
+            let companyDb = JSON.parse(localStorage.getItem('companyDatabase')) || [];
+            companyDb = companyDb.filter(item => item.id !== id);
+            localStorage.setItem('companyDatabase', JSON.stringify(companyDb));
+
+            let projectDb = JSON.parse(localStorage.getItem('projectDatabase')) || [];
+            projectDb = projectDb.filter(item => item.companyId !== id.toString());
+            localStorage.setItem('projectDatabase', JSON.stringify(projectDb));
+
+            let systemDb = JSON.parse(localStorage.getItem('systemDatabase')) || [];
+            systemDb = systemDb.filter(item => item.companyId !== id.toString());
+            localStorage.setItem('systemDatabase', JSON.stringify(systemDb));
+
+            let calendarDb = JSON.parse(localStorage.getItem('calendarDatabase')) || [];
+            calendarDb = calendarDb.filter(item => item.companyId !== id.toString());
+            localStorage.setItem('calendarDatabase', JSON.stringify(calendarDb));
+
+            renderDatabase();
+        }
+    }
+
+    function editCompany(id) {
+        const companyDb = JSON.parse(localStorage.getItem('companyDatabase')) || [];
+        const company = companyDb.find(item => item.id === id);
+        if(company) {
+            localStorage.setItem('editModeData', JSON.stringify(company));
+            window.location.href = 'index.html';
+        }
+    }
+
+    window.onload = function() { renderDatabase(); }
+</script>
+</body>
+</html>

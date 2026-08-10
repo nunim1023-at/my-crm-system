@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f7faf8; margin: 0; padding: 20px; color: #000000; }
+        .container { max-width: 1400px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
+        .header-area { border-bottom: 3px solid #c9eed7; padding-bottom: 8px; margin-bottom: 20px; }
+        h2 { color: #000000; margin: 0; font-size: 1.4rem; }
+
+        .top-navbar { background: #ffd1dc; padding: 12px 20px; border-radius: 6px; margin-bottom: 20px; display: flex; align-items: center; border-left: 4px solid #000000; gap: 20px; border-top: 1px solid #ffb3c6; border-right: 1px solid #ffb3c6; border-bottom: 1px solid #ffb3c6; }
+        .nav-link-direct { text-decoration: none; color: #000000; font-weight: bold; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 6px; }
+        .nav-link-direct:hover { text-decoration: underline; }
+
+        /* 📐 ปรับเลย์เอาต์แผงข้างเหลือ 2 ฝั่ง: ซ้ายฟอร์มกรอก - ขวาตารางสรุปข้อมูล */
+        .calendar-three-column-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 30px; margin-top: 15px; }
+
+        /* ✍️ ฝั่งซ้าย: ตารางแบบฟอร์มกรอกบันทึกนัดหมายอิสระ */
+        .column-center-form { background: #fff; border: 2px solid #c9eed7; padding: 25px; border-radius: 6px; }
+        .section-title-label { font-size: 1.1rem; font-weight: bold; color: #000000; margin-top: 0; margin-bottom: 15px; border-bottom: 3px solid #c9eed7; padding-bottom: 5px; }
+        .form-group { margin-bottom: 15px; }
+        .form-row-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        label { display: block; font-weight: bold; margin-bottom: 6px; font-size: 0.88rem; color: #000000; }
+        input[type="text"], input[type="date"], input[type="time"], textarea { width: 100%; padding: 10px; border: 2px solid #c9eed7; border-radius: 4px; box-sizing: border-box; font-size: 0.92rem; font-family: inherit; background: #fff; color: #000000; }
+        input:focus, textarea:focus { outline: none; border-color: #ffb3c6; }
+        .btn-save-event { width: 100%; background: #c9eed7; color: #000000; border: 1px solid #b2e4c4; padding: 12px; font-weight: bold; border-radius: 4px; cursor: pointer; font-size: 1rem; margin-top: 5px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+        .btn-save-event:hover { background: #b2e4c4; }
+
+        /* 📋 ฝั่งขวา: ตารางสรุปรายการนัดหมายแยกขาดจากฟอร์มบันทึก */
+        .column-right-summary { background: #fff; border: 2px solid #ffd1dc; padding: 25px; border-radius: 6px; }
+        .side-title { font-size: 1.1rem; font-weight: bold; color: #000000; margin-top: 0; margin-bottom: 15px; border-bottom: 3px solid #ffb3c6; padding-bottom: 5px; }
+        .agenda-list { max-height: calc(100vh - 280px); min-height: 400px; overflow-y: auto; padding-right: 3px; }
+        .agenda-item { background: #fff; border: 1px solid #f3e8eb; border-left: 5px solid #ffb3c6; padding: 14px; border-radius: 4px; margin-bottom: 12px; font-size: 0.9rem; position: relative; box-shadow: 0 1px 2px rgba(0,0,0,0.02); color: #000000; border-top: 1px solid #edf2f7; border-right: 1px solid #edf2f7; border-bottom: 1px solid #edf2f7; line-height: 1.5; }
+        .time-badge { background: #c9eed7; color: #000000; padding: 2px 8px; border-radius: 3px; font-weight: bold; font-size: 0.78rem; margin-right: 5px; display: inline-block; border: 1px solid #b2e4c4; }
+        .btn-del-event { position: absolute; top: 12px; right: 12px; background: transparent; color: #000000; border: 1px solid #000000; cursor: pointer; font-size: 0.78rem; font-weight: bold; padding: 3px 8px; border-radius: 4px; }
+        .btn-del-event:hover { background: #ffd1dc; border-color: #ffb3c6; }
+        .no-agenda { text-align: center; color: #000000; font-style: italic; padding: 30px 0; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="top-navbar">
+        <a href="index.html" class="nav-link-direct">Home Page</a>
+        <a href="database.html" class="nav-link-direct" style="color: #000000;">| Database</a>
+    </div>
+
+    <div class="header-area">
+        <h2>Calendar</h2>
+    </div>
+
+    <div class="calendar-three-column-grid">
+        
+        <!-- ✍️ 1. ฝั่งซ้าย: ตารางแบบฟอร์มกรอกบันทึกนัดหมายอิสระ (ไม่มีปฏิทิน) -->
+        <div class="column-center-form">
+            <div class="section-title-label">Planner</div>
+            <form id="eventForm">
+                <div class="form-group">
+                    <div class="form-row-grid">
+                        <div>
+                            <label>Date</label>
+                            <input type="date" id="eventTargetDate" onchange="syncSelectedDateFromInput(this.value)">
+                        </div>
+                        <div>
+                            <label>Time</label>
+                            <input type="time" id="eventTargetTime">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Company</label>
+                    <input type="text" id="eventCompanyName" placeholder="Company...">
+                </div>
+                <div class="form-group">
+                    <label>Events</label>
+                    <textarea id="eventText" rows="5" placeholder="Details..."></textarea>
+                </div>
+                <button type="submit" class="btn-save-event">Save</button>
+            </form>
+        </div>
+
+        <!-- 📋 2. ฝั่งขวา: ตารางสรุปข้อมูลประจำวันแยกเป็นเอกเทศ -->
+        <div class="column-right-summary">
+            <div class="side-title" id="selectedDateTitle">Date:</div>
+            <div class="agenda-list" id="dayAgendaList">
+                <p class="no-agenda">Date:</p>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    let selectedDateStr = "";
+
+    function syncSelectedDateFromInput(dateValue) {
+        if (dateValue) {
+            selectedDateStr = dateValue;
+            const dateObj = new Date(selectedDateStr);
+            document.getElementById('selectedDateTitle').innerText = `Date: ${dateObj.toLocaleDateString('en-EN', { year: 'numeric', month: 'long', day: 'numeric' })}`;
+            loadDayAgenda();
+        }
+    }
+
+    function loadDayAgenda() {
+        const list = document.getElementById('dayAgendaList');
+        list.innerHTML = '';
+        if (!selectedDateStr) return;
+
+        const calendarDb = JSON.parse(localStorage.getItem('calendarDatabase')) || [];
+        const filtered = calendarDb.filter(ev => ev.date === selectedDateStr).sort((a,b) => (a.time || '').localeCompare(b.time || ''));
+        
+        if (filtered.length === 0) {
+            list.innerHTML = '<p class="no-agenda">No Events</p>';
+            return;
+        }
+
+        filtered.forEach(ev => {
+            const div = document.createElement('div');
+            div.className = 'agenda-item';
+            const displayTime = ev.time ? `<span class="time-badge">Time: ${ev.time} น.</span>` : '<span class="time-badge">Time: -</span>';
+            div.innerHTML = `
+                ${displayTime} <strong>Company:</strong> ${ev.companyName} <br>
+                 <strong>Details:</strong> ${ev.text}
+                <button class="btn-del-event" onclick="deleteEvent(${ev.id})">Delete</button>
+            `;
+            list.appendChild(div);
+        });
+    }
+
+    document.getElementById('eventForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const dateInput = document.getElementById('eventTargetDate').value;
+        if (!dateInput) { alert("Date is required"); return; }
+
+        let inputCompName = document.getElementById('eventCompanyName').value.trim();
+        let inputEventText = document.getElementById('eventText').value.trim();
+        const inputTime = document.getElementById('eventTargetTime').value;
+
+        if (inputCompName === "") inputCompName = "No Company";
+        if (inputEventText === "") inputEventText = "No Detalis";
+
+        let calendarDb = JSON.parse(localStorage.getItem('calendarDatabase')) || [];
+
+        const newEvent = {
+            id: Date.now(),
+            date: dateInput,
+            time: inputTime,
+            companyId: "custom_input",
+            companyName: inputCompName,
+            text: inputEventText
+        };
+
+        calendarDb.push(newEvent);
+        localStorage.setItem('calendarDatabase', JSON.stringify(calendarDb));
+        
+        alert('Confirm Save');
+        document.getElementById('eventCompanyName').value = '';
+        document.getElementById('eventText').value = '';
+        document.getElementById('eventTargetTime').value = '';
+        
+        selectedDateStr = dateInput;
+        loadDayAgenda();
+    });
+
+    function deleteEvent(id) {
+        if (confirm('Confirm Delete')) {
+            let calendarDb = JSON.parse(localStorage.getItem('calendarDatabase')) || [];
+            calendarDb = calendarDb.filter(ev => ev.id !== id);
+            localStorage.setItem('calendarDatabase', JSON.stringify(calendarDb));
+            loadDayAgenda();
+        }
+    }
+
+    window.onload = function() {
+        const today = new Date();
+        const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+        document.getElementById('eventTargetDate').value = todayStr;
+        syncSelectedDateFromInput(todayStr);
+    };
+</script>
+</body>
+</html>
